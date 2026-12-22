@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trading-bot-engine"
+version = "0.1.0"
+description = "A small, readable backtesting and paper-trading engine for learning how trading strategies behave."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Sarvin Behyad" }]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+ccxt = ["ccxt>=4"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+tbe = "trading_engine.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "RUF"]
+ignore = ["E501"]  # long lines are left to the formatter
