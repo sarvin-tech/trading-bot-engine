@@ -80,6 +80,7 @@ dates/datetimes or unix seconds/milliseconds.
 from trading_engine.models import Signal
 from trading_engine.strategies.base import Strategy
 
+
 class BuyTheDip(Strategy):
     name = "buy-the-dip"
 
