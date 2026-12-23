@@ -21,3 +21,10 @@ def test_cli_backtest_json(capsys):
 def test_cli_paper_replay(capsys):
     assert main(["paper", "--replay", SAMPLE, "--max-steps", "200"]) == 0
     assert "No real orders are sent" in capsys.readouterr().out
+
+
+def test_cli_paper_replay_labels_with_csv_name(capsys):
+    assert main(["paper", "--replay", SAMPLE, "--max-steps", "50"]) == 0
+    out = capsys.readouterr().out
+    assert "Paper trading sample_ohlcv_1d" in out
+    assert "BTC/USDT" not in out

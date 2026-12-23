@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 
 from .backtest import Backtester, CostModel
 from .data import load_csv
@@ -50,7 +51,11 @@ def make_parser() -> argparse.ArgumentParser:
     src = pp.add_mutually_exclusive_group(required=True)
     src.add_argument("--replay", metavar="CSV", help="replay bars from a CSV")
     src.add_argument("--exchange", help="ccxt exchange id for public market data")
-    pp.add_argument("--symbol", default="BTC/USDT")
+    pp.add_argument(
+        "--symbol",
+        default=None,
+        help="market symbol (default: BTC/USDT live, the CSV name on replay)",
+    )
     pp.add_argument("--timeframe", default="1h")
     pp.add_argument("--poll", type=float, default=60)
     pp.add_argument("--max-steps", type=int, default=None)
@@ -98,6 +103,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.replay
         else CcxtMarketData(args.exchange)
     )
+    if args.symbol is None:
+        args.symbol = Path(args.replay).stem if args.replay else "BTC/USDT"
     trader = PaperTrader(strategy, data, args.symbol, args.timeframe, args.cash, costs, _risk(args))
     print(f"Paper trading {args.symbol} with {strategy.name}. No real orders are sent.")
     acct = trader.run(poll_seconds=args.poll, max_steps=args.max_steps)

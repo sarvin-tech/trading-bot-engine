@@ -1,5 +1,7 @@
 # trading-bot-engine
 
+[![CI](https://github.com/sarvin-tech/trading-bot-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/sarvin-tech/trading-bot-engine/actions/workflows/ci.yml)
+
 A small, readable Python engine for **backtesting** and **paper trading** rule-based
 strategies. It is built for learning how a strategy behaves once fees, slippage and
 risk limits are part of the picture.
@@ -50,6 +52,24 @@ Win rate      36%  over 11 trades
 Educational tool. Past results do not predict future results. Not financial advice.
 ```
 
+Paper trading replays the same CSV bar by bar through the live loop (simulated fills only):
+
+```text
+$ tbe paper --replay data/sample_ohlcv_1d.csv --strategy rsi-reversion
+Paper trading sample_ohlcv_1d with rsi-reversion. No real orders are sent.
+2022-01-19T00:00:00 PAPER BUY 115.074536 sample_ohlcv_1d @ 86.81
+2022-02-11T00:00:00 PAPER SELL 115.074536 sample_ohlcv_1d @ 90.01 (signal)
+2022-12-09T00:00:00 PAPER BUY 88.139286 sample_ohlcv_1d @ 117.29
+2023-01-02T00:00:00 PAPER SELL 88.139286 sample_ohlcv_1d @ 128.69 (signal)
+2023-06-15T00:00:00 PAPER BUY 77.413207 sample_ohlcv_1d @ 146.22
+2023-08-04T00:00:00 PAPER SELL 77.413207 sample_ohlcv_1d @ 112.15 (signal)
+2023-12-02T00:00:00 PAPER BUY 79.062584 sample_ohlcv_1d @ 109.59
+Closed trades 3, open qty 79.062584, equity 7,344.91
+Educational tool. Past results do not predict future results. Not financial advice.
+```
+
+All three runs above are copied from real output of the current code.
+
 Same data, opposite outcomes. That is the point of a backtester: to show how much a
 result depends on the rules, the costs and the data you happened to pick.
 
@@ -95,6 +115,23 @@ class BuyTheDip(Strategy):
 
 ## Architecture
 
+```mermaid
+flowchart LR
+    CSV[CSV file] --> Loader[data.load_csv]
+    Loader --> BT[Backtester]
+    Ex[ccxt public OHLCV] --> MD[MarketData adapter]
+    Replay[CSV replay] --> MD
+    MD --> PT[PaperTrader loop]
+    Strat[Strategy.on_bar] --> BT
+    Strat --> PT
+    Risk[RiskLimits] --> BT
+    Risk --> PT
+    Cost[CostModel: fees + slippage] --> BT
+    Cost --> PT
+    BT --> Metrics[metrics: CAGR, drawdown, Sharpe, win rate]
+    PT --> Log[paper fills + equity]
+```
+
 ```text
 src/trading_engine/
   models.py        Bar, Trade, Signal
@@ -119,7 +156,7 @@ Design choices:
 ## Tests
 
 ```bash
-pytest -q      # 36 tests
+pytest -q      # 37 tests
 ruff check .
 ```
 
