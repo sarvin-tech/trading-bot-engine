@@ -167,3 +167,6 @@ mocked client, and the CLI.
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+---
+Built by [Sarvin Behyad](https://sarvinbehyad.com) · [ASAMENTIS](https://asamentis.com)
